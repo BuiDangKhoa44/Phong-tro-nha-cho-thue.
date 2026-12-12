@@ -1,4 +1,4 @@
-# Báo cáo dự án TrọManager v3
+# Báo cáo dự án TrọManager
 
 ## 1. Tổng quan dự án
 
