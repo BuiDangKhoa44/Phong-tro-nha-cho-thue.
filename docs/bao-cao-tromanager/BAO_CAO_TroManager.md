@@ -59,7 +59,7 @@ Yêu cầu được viết theo quy trình Agile: 15 User Story, mỗi story có
 ### 2.1. Sơ đồ Use Case tổng quan
 
 
-![Hình 01. Use Case theo ba vai trò](docs/report-images/05-use-case.png)
+![Hình 01. Use Case theo ba vai trò](report-images/05-use-case.png)
 
 *Hình 01. Use Case theo ba vai trò.* Sơ đồ nhóm chức năng theo LANDLORD, STAFF và TENANT; các quyền chi tiết được kiểm tra tại API.
 
@@ -80,7 +80,7 @@ flowchart LR
 
 
 
-![Hình 02. Kiến trúc ba tầng TrọManager v3](docs/report-images/01-kien-truc.png)
+![Hình 02. Kiến trúc ba tầng TrọManager v3](report-images/01-kien-truc.png)
 
 *Hình 02. Kiến trúc ba tầng TrọManager v3.* Frontend chỉ gọi REST API; MySQL được truy cập thông qua backend.
 
@@ -134,19 +134,19 @@ Cơ sở dữ liệu MySQL 8.4 có 18 bảng: 13 bảng từ `init.sql` (v2) và
 Sơ đồ bên dưới được dựng từ `database/init.sql` và `database/upgrade-v3.sql`: 18 bảng, 23 ràng buộc khóa ngoại. PK = khóa chính; FK = khóa ngoại; UQ = cột unique riêng lẻ. Các khóa UNIQUE ghép của `rooms`, `meter_readings`, `invoices` và khóa chính ghép của `utility_rates` cần đọc cùng bảng mô tả ở trên. Ký hiệu 1–N/1–1 biểu thị số lượng tối đa của quan hệ, không có nghĩa mọi bản ghi cha bắt buộc có bản ghi con.
 
 
-![Hình 03. ERD tổng thể 18 bảng](docs/report-images/02-erd-18-bang.png)
+![Hình 03. ERD tổng thể 18 bảng](report-images/02-erd-18-bang.png)
 
 *Hình 03. ERD tổng thể 18 bảng.* Hiển thị các khóa và cột nghiệp vụ tiêu biểu; sơ đồ cũ trong thư mục backend được giữ lại để tham khảo thiết kế ban đầu.
 
 
 
-![Hình 04. ERD nhóm tài khoản, tài sản và vận hành](docs/report-images/03-erd-tai-san.png)
+![Hình 04. ERD nhóm tài khoản, tài sản và vận hành](report-images/03-erd-tai-san.png)
 
 *Hình 04. ERD nhóm tài khoản, tài sản và vận hành.* Phóng to các bảng liên quan đến người dùng, khách thuê, phòng, hợp đồng, sửa chữa, thông báo và nhật ký.
 
 
 
-![Hình 05. ERD nhóm điện nước, hóa đơn và tài chính](docs/report-images/04-erd-tai-chinh.png)
+![Hình 05. ERD nhóm điện nước, hóa đơn và tài chính](report-images/04-erd-tai-chinh.png)
 
 *Hình 05. ERD nhóm điện nước, hóa đơn và tài chính.* Các khóa và cột tiêu biểu về dịch vụ, chỉ số, hóa đơn, thanh toán, tiền cọc và chi phí.
 
@@ -179,7 +179,7 @@ Backend là một REST API Express + TypeScript, toàn bộ nằm trong `backend
 ### 5.1. Sơ đồ xử lý yêu cầu API
 
 
-![Hình 06. Luồng xử lý request đã xác thực](docs/report-images/07-api-request.png)
+![Hình 06. Luồng xử lý request đã xác thực](report-images/07-api-request.png)
 
 *Hình 06. Luồng xử lý request đã xác thực.* Đăng ký và đăng nhập là route công khai có giới hạn tần suất; sơ đồ tập trung vào các request cần JWT.
 
@@ -215,7 +215,7 @@ Backend là một REST API Express + TypeScript, toàn bộ nằm trong `backend
 ### 5.2. API Design — các nhóm endpoint
 
 
-![Hình 07. Thiết kế REST API theo nhóm chức năng](docs/report-images/06-api-design.png)
+![Hình 07. Thiết kế REST API theo nhóm chức năng](report-images/06-api-design.png)
 
 *Hình 07. Thiết kế REST API theo nhóm chức năng.* Đây là cách phân nhóm logic để trình bày, không phải các module code đã tách riêng. Tất cả endpoint trên đều có tiền tố `/api/v1`.
 
@@ -224,7 +224,7 @@ Danh sách đầy đủ \~70 endpoint ở phụ lục. Điểm đáng nhấn khi
 ### 5.3. Sơ đồ hoạt động lập hóa đơn
 
 
-![Hình 08. Activity Diagram — lập hóa đơn theo kỳ](docs/report-images/08-luong-lap-hoa-don.png)
+![Hình 08. Activity Diagram — lập hóa đơn theo kỳ](report-images/08-luong-lap-hoa-don.png)
 
 *Hình 08. Activity Diagram — lập hóa đơn theo kỳ.* Luồng `POST /invoices/generate` kiểm tra quyền, kỳ và chỉ số, sau đó ghi dữ liệu trong transaction; nếu lỗi thì rollback.
 
@@ -261,7 +261,7 @@ Frontend là SPA (single-page application) React 19 dựng bằng Vite, gọi AP
 ### 6.1. UI Design — sơ đồ điều hướng
 
 
-![Hình 09. Điều hướng theo vai trò](docs/report-images/09-ui-navigation.png)
+![Hình 09. Điều hướng theo vai trò](report-images/09-ui-navigation.png)
 
 *Hình 09. Điều hướng theo vai trò.* Chủ nhà và nhân viên dùng layout quản trị; khách thuê dùng các tab trong TenantPortal, không phải các URL quản trị riêng.
 
@@ -270,31 +270,31 @@ Frontend là SPA (single-page application) React 19 dựng bằng Vite, gọi AP
 Các hình dưới đây được dựng lại từ bố cục, nhãn và CSS trong `App.jsx`, `ManagementPages.jsx`, `TenantPortal.jsx`, `App.css` và `index.css`. Dữ liệu và một số biểu tượng được minh họa; các ảnh không chứng minh kết nối backend hay kiểm thử chức năng.
 
 
-![Hình 10. Giao diện đăng nhập](docs/report-images/11-ui-dang-nhap.png)
+![Hình 10. Giao diện đăng nhập](report-images/11-ui-dang-nhap.png)
 
 *Hình 10. Giao diện đăng nhập.* Form email, mật khẩu, hiện mật khẩu và chuyển sang đăng ký chủ nhà.
 
 
 
-![Hình 11. Giao diện Dashboard](docs/report-images/12-ui-dashboard.png)
+![Hình 11. Giao diện Dashboard](report-images/12-ui-dashboard.png)
 
 *Hình 11. Giao diện Dashboard.* Thống kê phòng, lập hóa đơn, thu tiền, công nợ, biểu đồ thu chi và cảnh báo.
 
 
 
-![Hình 12. Giao diện quản lý phòng](docs/report-images/13-ui-phong.png)
+![Hình 12. Giao diện quản lý phòng](report-images/13-ui-phong.png)
 
 *Hình 12. Giao diện quản lý phòng.* Danh sách phòng có tìm kiếm, lọc trạng thái, xuất CSV và thao tác theo quyền.
 
 
 
-![Hình 13. Giao diện quản lý hóa đơn](docs/report-images/14-ui-hoa-don.png)
+![Hình 13. Giao diện quản lý hóa đơn](report-images/14-ui-hoa-don.png)
 
 *Hình 13. Giao diện quản lý hóa đơn.* Lập hóa đơn, lập hàng loạt, xem chi tiết/in, thu tiền và thông báo.
 
 
 
-![Hình 14. Giao diện cổng khách thuê](docs/report-images/15-ui-khach-thue.png)
+![Hình 14. Giao diện cổng khách thuê](report-images/15-ui-khach-thue.png)
 
 *Hình 14. Giao diện cổng khách thuê.* Khách thuê xem dữ liệu cá nhân và chuyển tab sang hợp đồng, thanh toán, cọc, sửa chữa, thông báo hoặc tài khoản.
 
@@ -330,7 +330,7 @@ Hạn chế: không phải unit test, không có CI, không đo hiệu năng/t�
 ### 7.1. Sơ đồ triển khai
 
 
-![Hình 15. Deployment Diagram](docs/report-images/10-deployment.png)
+![Hình 15. Deployment Diagram](report-images/10-deployment.png)
 
 *Hình 15. Deployment Diagram.* Frontend chạy trên Vite hoặc được build tĩnh; API và MySQL chạy trong Docker Compose. Mô hình triển khai, không phải bằng chứng môi trường đã được vận hành.
 
