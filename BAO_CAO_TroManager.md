@@ -1,5 +1,7 @@
 # Báo cáo dự án TrọManager
 
+> **Bản bổ sung hình ảnh thiết kế:** Các sơ đồ kiến trúc, ERD, API, nghiệp vụ và điều hướng được đối chiếu với mã nguồn TrọManager v3 trong gói dự án. Các hình UI là mô phỏng tĩnh dùng CSS gốc và dữ liệu mẫu, không phải ảnh chụp website đang kết nối API/MySQL. Nội dung kiểm thử vẫn giữ nguyên phạm vi đã ghi nhận.
+
 ## 1. Tổng quan dự án
 
 TrọManager v3 là ứng dụng web giúp chủ nhà trọ quản lý khu trọ, phòng, khách thuê, hợp đồng, điện nước, hóa đơn, thanh toán, tiền cọc và chi phí trên một hệ thống thay cho sổ sách và Excel.
@@ -54,6 +56,13 @@ Yêu cầu được viết theo quy trình Agile: 15 User Story, mỗi story có
 
 **Yêu cầu phi chức năng** gồm 13 nhóm (hiệu năng, sẵn sàng, bảo mật, toàn vẹn dữ liệu, dễ dùng, mở rộng…). Các con số như “95% yêu cầu dưới 2 giây” là mục tiêu đề xuất, **chưa được đo thực tế** (xem phần 7).
 
+### 2.1. Sơ đồ Use Case tổng quan
+
+
+![Hình 01. Use Case theo ba vai trò](docs/report-images/05-use-case.png)
+
+*Hình 01. Use Case theo ba vai trò.* Sơ đồ nhóm chức năng theo LANDLORD, STAFF và TENANT; các quyền chi tiết được kiểm tra tại API.
+
 ## 3. Kiến trúc hệ thống
 
 Hệ thống chia 3 tầng độc lập: giao diện React, API Express và cơ sở dữ liệu MySQL; chỉ API được phép nói chuyện với database.
@@ -68,6 +77,12 @@ flowchart LR
     A -- "JSON + Bearer JWT" --> B
     B -- "SQL (mysql2 pool)" --> C
 ```
+
+
+
+![Hình 02. Kiến trúc ba tầng TrọManager v3](docs/report-images/01-kien-truc.png)
+
+*Hình 02. Kiến trúc ba tầng TrọManager v3.* Frontend chỉ gọi REST API; MySQL được truy cập thông qua backend.
 
 Trình duyệt gửi JSON kèm `Authorization: Bearer <JWT>` tới `/api/v1`. API đi qua 7 bước kiểm soát rồi mới truy vấn MySQL bằng pool tối đa 10 kết nối.
 
@@ -114,15 +129,38 @@ Cơ sở dữ liệu MySQL 8.4 có 18 bảng: 13 bảng từ `init.sql` (v2) và
 
 **Chuỗi quan hệ chính:** `users` 1–N `properties` 1–N `rooms` 1–N `contracts` 1–N `invoices` 1–N `invoice_items` / `payments`. Một `tenants` có nhiều `contracts`; một `contracts` có nhiều `meter_readings` và `deposit_transactions`.
 
+### 4.1. ERD triển khai thực tế
+
+Sơ đồ bên dưới được dựng từ `database/init.sql` và `database/upgrade-v3.sql`: 18 bảng, 23 ràng buộc khóa ngoại. PK = khóa chính; FK = khóa ngoại; UQ = cột unique riêng lẻ. Các khóa UNIQUE ghép của `rooms`, `meter_readings`, `invoices` và khóa chính ghép của `utility_rates` cần đọc cùng bảng mô tả ở trên. Ký hiệu 1–N/1–1 biểu thị số lượng tối đa của quan hệ, không có nghĩa mọi bản ghi cha bắt buộc có bản ghi con.
+
+
+![Hình 03. ERD tổng thể 18 bảng](docs/report-images/02-erd-18-bang.png)
+
+*Hình 03. ERD tổng thể 18 bảng.* Hiển thị các khóa và cột nghiệp vụ tiêu biểu; sơ đồ cũ trong thư mục backend được giữ lại để tham khảo thiết kế ban đầu.
+
+
+
+![Hình 04. ERD nhóm tài khoản, tài sản và vận hành](docs/report-images/03-erd-tai-san.png)
+
+*Hình 04. ERD nhóm tài khoản, tài sản và vận hành.* Phóng to các bảng liên quan đến người dùng, khách thuê, phòng, hợp đồng, sửa chữa, thông báo và nhật ký.
+
+
+
+![Hình 05. ERD nhóm điện nước, hóa đơn và tài chính](docs/report-images/04-erd-tai-chinh.png)
+
+*Hình 05. ERD nhóm điện nước, hóa đơn và tài chính.* Các khóa và cột tiêu biểu về dịch vụ, chỉ số, hóa đơn, thanh toán, tiền cọc và chi phí.
+
+### 4.2. Quyết định thiết kế
+
 **Những quyết định thiết kế đáng nói khi trình bày**
 
-1. **Choáng quyền bằng `owner_user_id`.** Nhân viên và khách thuê cũng nằm trong `users` và trỏ về chủ nhà, nên một hệ thống phục vụ nhiều chủ nhà mà dữ liệu không lẫn.
+1. **Cách ly dữ liệu bằng `owner_user_id`.** Nhân viên và khách thuê cũng nằm trong `users` và trỏ về chủ nhà, nên một hệ thống phục vụ nhiều chủ nhà mà dữ liệu không lẫn.
 2. **Ràng buộc UNIQUE để database tự chống lỗi.** Trùng hóa đơn kỳ, trùng chỉ số, trùng tên phòng đều bị chặn ở tầng database, không chỉ ở code.
 3. **Snapshot giá.** `invoice_items` chép giá tại thời điểm lập, nên hóa đơn cũ không bị ảnh hưởng khi đổi đơn giá.
 4. **Xóa mềm và khóa ngoại.** Dữ liệu đã có liên kết không xóa được (lỗi `ER_ROW_IS_REFERENCED_2` được dịch thành 409), khách thuê chỉ chuyển INACTIVE.
 5. **Migration an toàn.** `upgrade-v3.sql` dùng `CREATE TABLE IF NOT EXISTS` và `ALTER ... MODIFY`, chạy lại nhiều lần không mất dữ liệu v2.
 
-**Lưu ý quan trọng về ảnh ERD.** File `ERD_Database.png` / `ERD_Database.md` là thiết kế logic *đề xuất* (có `roles`, `permissions`, `user_roles`, `role_permissions`, `service_prices`, `electric_readings`, `water_readings`, `notification_reads`). Schema thực tế trong `init.sql` + `upgrade-v3.sql` **không có** các bảng đó (điện nước gộp chung `meter_readings`, vai trò là cột ENUM). Khi nộp báo cáo hoặc quay video, nên vẽ lại ERD khớp với 18 bảng thật, hoặc ghi rõ ảnh cũ là thiết kế ban đầu.
+**Lưu ý quan trọng về ảnh ERD.** File `ERD_Database.png` / `ERD_Database.md` là thiết kế logic *đề xuất* (có `roles`, `permissions`, `user_roles`, `role_permissions`, `service_prices`, `electric_readings`, `water_readings`, `notification_reads`). Schema thực tế trong `init.sql` + `upgrade-v3.sql` **không có** các bảng đó (điện nước gộp chung `meter_readings`, vai trò là cột ENUM). Bản báo cáo này đã bổ sung ERD theo 18 bảng thật tại mục 4.1; ảnh cũ trong backend vẫn được giữ nguyên và chỉ dùng tham khảo thiết kế ban đầu.
 
 ## 5. Thiết kế backend
 
@@ -137,6 +175,13 @@ Backend là một REST API Express + TypeScript, toàn bộ nằm trong `backend
 5. Ghi `audit_logs` sau khi request thay đổi dữ liệu thành công (POST/PUT/PATCH/DELETE).
 6. Middleware `landlord` trên từng route nhạy cảm; Zod kiểm tra body; hàm `check()` xác nhận bản ghi thuộc chủ nhà hiện tại (JOIN ngược lên `owner_user_id`), sai thì trả 404.
 7. Error handler tập trung: Zod → 400, trùng khóa → 409, vi phạm khóa ngoại → 409/400, còn lại → 500 không lộ chi tiết.
+
+### 5.1. Sơ đồ xử lý yêu cầu API
+
+
+![Hình 06. Luồng xử lý request đã xác thực](docs/report-images/07-api-request.png)
+
+*Hình 06. Luồng xử lý request đã xác thực.* Đăng ký và đăng nhập là route công khai có giới hạn tần suất; sơ đồ tập trung vào các request cần JWT.
 
 **Bảo mật đã làm**
 
@@ -167,7 +212,21 @@ Backend là một REST API Express + TypeScript, toàn bộ nằm trong `backend
 | Báo cáo | `/reports/overview`, `/reports/monthly` | Chủ, NV |
 | Cổng khách thuê | `/portal/overview`, `/portal/invoices/:id`, `/portal/maintenance` | Khách thuê |
 
+### 5.2. API Design — các nhóm endpoint
+
+
+![Hình 07. Thiết kế REST API theo nhóm chức năng](docs/report-images/06-api-design.png)
+
+*Hình 07. Thiết kế REST API theo nhóm chức năng.* Đây là cách phân nhóm logic để trình bày, không phải các module code đã tách riêng. Tất cả endpoint trên đều có tiền tố `/api/v1`.
+
 Danh sách đầy đủ \~70 endpoint ở phụ lục. Điểm đáng nhấn khi trình bày: **lập hóa đơn hàng loạt** (`/invoices/batch`) trả kết quả riêng cho từng hợp đồng, một hợp đồng lỗi không làm hỏng cả lô.
+
+### 5.3. Sơ đồ hoạt động lập hóa đơn
+
+
+![Hình 08. Activity Diagram — lập hóa đơn theo kỳ](docs/report-images/08-luong-lap-hoa-don.png)
+
+*Hình 08. Activity Diagram — lập hóa đơn theo kỳ.* Luồng `POST /invoices/generate` kiểm tra quyền, kỳ và chỉ số, sau đó ghi dữ liệu trong transaction; nếu lỗi thì rollback.
 
 ## 6. Thiết kế frontend
 
@@ -199,6 +258,46 @@ Frontend là SPA (single-page application) React 19 dựng bằng Vite, gọi AP
 - Xuất CSV; in hóa đơn / lưu PDF bằng hộp thoại in của trình duyệt (`window.print`).
 - Form có modal, thông báo thành công tự tắt sau 4,5 giây, chuông thông báo hiển thị số chưa đọc.
 
+### 6.1. UI Design — sơ đồ điều hướng
+
+
+![Hình 09. Điều hướng theo vai trò](docs/report-images/09-ui-navigation.png)
+
+*Hình 09. Điều hướng theo vai trò.* Chủ nhà và nhân viên dùng layout quản trị; khách thuê dùng các tab trong TenantPortal, không phải các URL quản trị riêng.
+
+### 6.2. UI Design — các màn hình chính
+
+Các hình dưới đây được dựng lại từ bố cục, nhãn và CSS trong `App.jsx`, `ManagementPages.jsx`, `TenantPortal.jsx`, `App.css` và `index.css`. Dữ liệu và một số biểu tượng được minh họa; các ảnh không chứng minh kết nối backend hay kiểm thử chức năng.
+
+
+![Hình 10. Giao diện đăng nhập](docs/report-images/11-ui-dang-nhap.png)
+
+*Hình 10. Giao diện đăng nhập.* Form email, mật khẩu, hiện mật khẩu và chuyển sang đăng ký chủ nhà.
+
+
+
+![Hình 11. Giao diện Dashboard](docs/report-images/12-ui-dashboard.png)
+
+*Hình 11. Giao diện Dashboard.* Thống kê phòng, lập hóa đơn, thu tiền, công nợ, biểu đồ thu chi và cảnh báo.
+
+
+
+![Hình 12. Giao diện quản lý phòng](docs/report-images/13-ui-phong.png)
+
+*Hình 12. Giao diện quản lý phòng.* Danh sách phòng có tìm kiếm, lọc trạng thái, xuất CSV và thao tác theo quyền.
+
+
+
+![Hình 13. Giao diện quản lý hóa đơn](docs/report-images/14-ui-hoa-don.png)
+
+*Hình 13. Giao diện quản lý hóa đơn.* Lập hóa đơn, lập hàng loạt, xem chi tiết/in, thu tiền và thông báo.
+
+
+
+![Hình 14. Giao diện cổng khách thuê](docs/report-images/15-ui-khach-thue.png)
+
+*Hình 14. Giao diện cổng khách thuê.* Khách thuê xem dữ liệu cá nhân và chuyển tab sang hợp đồng, thanh toán, cọc, sửa chữa, thông báo hoặc tài khoản.
+
 **Nhận xét:** kiến trúc đơn giản, dễ hiểu cho đồ án. Nhược điểm là `ManagementPages.jsx` (\~36 KB) gộp hầu hết trang vào một file và code viết dồn dòng, khó đọc; xem mục 8.
 
 ## 7. Kiểm thử và triển khai
@@ -228,6 +327,13 @@ Hạn chế: không phải unit test, không có CI, không đo hiệu năng/t�
 
 **Triển khai lên Internet:** frontend build tĩnh (`npm run build`) đặt ở Vercel với biến `VITE_API_BASE`; backend và MySQL phải đặt ở nơi khác (VPS, Railway, Render…) có HTTPS, và `CORS_ORIGIN` phải khớp đúng địa chỉ frontend.
 
+### 7.1. Sơ đồ triển khai
+
+
+![Hình 15. Deployment Diagram](docs/report-images/10-deployment.png)
+
+*Hình 15. Deployment Diagram.* Frontend chạy trên Vite hoặc được build tĩnh; API và MySQL chạy trong Docker Compose. Mô hình triển khai, không phải bằng chứng môi trường đã được vận hành.
+
 ## 8. Đánh giá, thiếu sót và hướng phát triển
 
 Dự án đạt mức MVP đầy đủ cho đồ án: phủ hầu hết 15 User Story, nghiệp vụ tiền bạc đúng và an toàn. Phần này liệt kê điểm mạnh để nhấn mạnh, và các thiếu sót bạn nên tự nêu trước khi giảng viên hỏi (đều được rút ra từ việc đọc mã nguồn).
@@ -245,7 +351,7 @@ Dự án đạt mức MVP đầy đủ cho đồ án: phủ hầu hết 15 User 
 | --- | --- | --- | --- |
 | 1 | Tiêu đề tài liệu v2 nói “hỗ trợ bởi AI” nhưng mã nguồn **không có tính năng AI** nào | Cao | Đừng nói có AI trong video; sửa tiêu đề hoặc ghi AI là hướng phát triển (OCR đọc đồng hồ điện) |
 | 2 | Chưa chạy build, Docker, smoke test thực tế; chưa có unit test hay CI | Cao | Chạy `npm run build` và `node tests/smoke.mjs`, chụp kết quả đưa vào báo cáo; thêm GitHub Actions nếu còn thời gian |
-| 3 | Ảnh ERD là thiết kế đề xuất, **khác schema thật** (thừa `roles`, `permissions`, `service_prices`, `electric_readings`…; thiếu `expenses`, `deposit_transactions`, `utility_rates`) | Cao | Vẽ lại ERD 18 bảng (dbdiagram.io hoặc MySQL Workbench: Database → Reverse Engineer) |
+| 3 | ERD ban đầu trong backend khác schema thực tế; báo cáo đã có ERD 18 bảng tại mục 4.1 | Đã cập nhật báo cáo | Giữ ảnh cũ làm tham khảo; đồng bộ tài liệu thiết kế backend ở lần cập nhật tiếp theo |
 | 4 | Chức năng chưa làm: thanh toán online/QR (US12), điện bậc thang, OCR, email/SMS, ký hợp đồng điện tử | Trung bình | Nêu rõ trong phạm vi (đã có ở `KIEM_THU_VA_PHAM_VI.md`) và đưa vào hướng phát triển |
 | 5 | Hợp đồng quá hạn **không tự kết thúc**; phòng vẫn “đang thuê”, hệ thống chỉ cảnh báo trước 30 ngày (không có tác vụ chạy nền) | Trung bình | Thêm job định kỳ (node-cron) kết thúc hợp đồng hết hạn và gửi nhắc nợ |
 | 6 | Database không đảm bảo “một phòng chỉ có một hợp đồng ACTIVE”; quy tắc này chỉ nằm ở code (khóa dòng) | Trung bình | Thêm cột sinh để làm UNIQUE trên (`room_id` khi ACTIVE) |
@@ -261,7 +367,7 @@ Dự án đạt mức MVP đầy đủ cho đồ án: phủ hầu hết 15 User 
 
 **Hướng phát triển theo thứ tự ưu tiên**
 
-1. Sửa các mục Cao phía trên (ERD, bằng chứng kiểm thử, bỏ nội dung AI).
+1. Sửa các mục Cao còn lại (bằng chứng kiểm thử, bỏ nội dung AI); đồng bộ tài liệu ERD backend với sơ đồ mới trong báo cáo.
 2. Tác vụ nền: tự kết thúc hợp đồng, nhắc nợ bằng email/Zalo.
 3. Thanh toán QR (VietQR, PayOS, VNPay…) với webhook xác nhận tự động.
 4. Điện bậc thang; OCR/AI đọc chỉ số điện nước từ ảnh.

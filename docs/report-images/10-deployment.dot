@@ -1,0 +1,22 @@
+digraph {
+	graph [bgcolor=white dpi=170 fontcolor="#17394b" fontname="DejaVu Sans" fontsize=22 label="Deployment Diagram · Môi trường phát triển và triển khai" labeljust=l labelloc=t nodesep=0.38 pad=0.25 rankdir=LR ranksep=0.5]
+	node [color="#a2c8ce" fillcolor="#eaf6f5" fontcolor="#17394b" fontname="DejaVu Sans" fontsize=12 margin="0.17,0.11" shape=box style="rounded,filled"]
+	edge [arrowsize=0.65 color="#537986" fontcolor="#365a68" fontname="DejaVu Sans" fontsize=10]
+	browser [label="Trình duyệt
+React SPA" fillcolor="#d9ecfa"]
+	vite [label="Vite :5173 (local)
+hoặc Vercel (build tĩnh)" fillcolor="#d7f0e9"]
+	browser -> vite [label="Tải giao diện" dir=both]
+	subgraph cluster_docker {
+		color="#a2c8ce" fontname="DejaVu Sans" label="Docker Compose · Backend" style=rounded
+		api [label="Container API
+Express :3000"]
+		mysql [label="Container mysql
+MySQL 8.4 :3306" fillcolor="#fef1d5" shape=cylinder]
+		volume [label=mysql_data fillcolor="#fef1d5" shape=cylinder]
+		api -> mysql [label="DB_HOST=mysql"]
+		mysql -> volume [label="/var/lib/mysql"]
+	}
+	browser -> api [label="/api/v1
+Vite proxy / VITE_API_BASE"]
+}

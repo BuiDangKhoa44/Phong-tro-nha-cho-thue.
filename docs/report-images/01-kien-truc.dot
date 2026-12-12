@@ -1,0 +1,19 @@
+digraph {
+	graph [bgcolor=white dpi=170 fontcolor="#17394b" fontname="DejaVu Sans" fontsize=22 label="Kiến trúc hệ thống TrọManager v3" labeljust=l labelloc=t nodesep=0.38 pad=0.25 rankdir=TB ranksep=0.5]
+	node [color="#a2c8ce" fillcolor="#eaf6f5" fontcolor="#17394b" fontname="DejaVu Sans" fontsize=12 margin="0.17,0.11" shape=box style="rounded,filled"]
+	edge [arrowsize=0.65 color="#537986" fontcolor="#365a68" fontname="DejaVu Sans" fontsize=10]
+	u [label="Chủ nhà  •  Nhân viên  •  Khách thuê" fillcolor="#d9ecfa"]
+	fe [label="React 19 / Vite / React Router
+SPA · Dashboard · Trang quản lý · TenantPortal"]
+	api [label="Express 4 + TypeScript :3000
+REST API /api/v1
+JWT · Phân quyền · Zod · Nghiệp vụ" fillcolor="#d7f0e9"]
+	db [label="MySQL 8.4
+18 bảng · FK · UNIQUE · Transaction" fillcolor="#fef1d5" shape=cylinder]
+	vol [label="Volume mysql_data
+Lưu dữ liệu bền vững" fillcolor="#fef1d5"]
+	u -> fe [label="Trình duyệt"]
+	fe -> api [label="HTTP / JSON + Bearer JWT" dir=both]
+	api -> db [label="mysql2 pool / SQL" dir=both]
+	db -> vol [label="Dữ liệu"]
+}

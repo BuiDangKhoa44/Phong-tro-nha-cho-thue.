@@ -1,0 +1,43 @@
+digraph {
+	graph [bgcolor=white dpi=170 fontcolor="#17394b" fontname="DejaVu Sans" fontsize=22 label="Use Case tổng quan · Ba vai trò người dùng" labeljust=l labelloc=t nodesep=0.38 pad=0.25 rankdir=LR ranksep=0.5]
+	node [color="#a2c8ce" fillcolor="#eaf6f5" fontcolor="#17394b" fontname="DejaVu Sans" fontsize=12 margin="0.17,0.11" shape=box style="rounded,filled"]
+	edge [arrowsize=0.65 color="#537986" fontcolor="#365a68" fontname="DejaVu Sans" fontsize=10]
+	owner [label="LANDLORD
+Chủ nhà" fillcolor="#d9ecfa"]
+	staff [label="STAFF
+Nhân viên" fillcolor="#d9ecfa"]
+	tenant [label="TENANT
+Khách thuê" fillcolor="#d9ecfa"]
+	subgraph cluster_app {
+		color="#bfd9dd" fontname="DejaVu Sans" label="TrọManager" style=rounded
+		auth [label="Đăng nhập / tài khoản" shape=ellipse]
+		read [label="Xem dữ liệu quản lý
+Dashboard / báo cáo" shape=ellipse]
+		asset [label="Quản lý khu trọ / phòng
+Hợp đồng / tài khoản khách" shape=ellipse]
+		ops [label="Quản lý hồ sơ khách
+Nhập chỉ số / sửa chữa" shape=ellipse]
+		cash [label="Lập hóa đơn / thu tiền
+Tiền cọc / chi phí" shape=ellipse]
+		admin [label="Nhân viên / nhật ký" shape=ellipse]
+		portal [label="Xem hợp đồng, hóa đơn,
+thanh toán, tiền cọc cá nhân" shape=ellipse]
+		repair [label="Gửi yêu cầu sửa chữa" shape=ellipse]
+		notif [label="Đọc thông báo" shape=ellipse]
+	}
+	owner -> auth [arrowhead=none]
+	owner -> read [arrowhead=none]
+	owner -> asset [arrowhead=none]
+	owner -> ops [arrowhead=none]
+	owner -> cash [arrowhead=none]
+	owner -> admin [arrowhead=none]
+	owner -> notif [arrowhead=none]
+	staff -> auth [arrowhead=none]
+	staff -> read [arrowhead=none]
+	staff -> ops [arrowhead=none]
+	staff -> notif [arrowhead=none]
+	tenant -> auth [arrowhead=none]
+	tenant -> portal [arrowhead=none]
+	tenant -> repair [arrowhead=none]
+	tenant -> notif [arrowhead=none]
+}

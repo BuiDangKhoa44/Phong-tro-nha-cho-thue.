@@ -1,0 +1,31 @@
+digraph {
+	graph [bgcolor=white dpi=170 fontcolor="#17394b" fontname="DejaVu Sans" fontsize=22 label="Activity Diagram · Lập hóa đơn theo kỳ" labeljust=l labelloc=t nodesep=0.38 pad=0.25 rankdir=TB ranksep=0.5]
+	node [color="#a2c8ce" fillcolor="#eaf6f5" fontcolor="#17394b" fontname="DejaVu Sans" fontsize=12 margin="0.17,0.11" shape=box style="rounded,filled"]
+	edge [arrowsize=0.65 color="#537986" fontcolor="#365a68" fontname="DejaVu Sans" fontsize=10]
+	a [label="Chủ nhà chọn hợp đồng, kỳ và dịch vụ" fillcolor="#d9ecfa" shape=box]
+	b [label="POST /invoices/generate
+JWT + landlord + Zod" shape=box]
+	c [label="BEGIN · kiểm tra quyền sở hữu
+Khóa hợp đồng FOR UPDATE" shape=box]
+	d [label="Kỳ hợp lệ, hợp đồng không bị hủy? " shape=diamond]
+	e [label="Đủ chỉ số điện & nước
+hoặc cho phép bỏ qua?" shape=diamond]
+	f [label="Tạo dòng tiền thuê, điện, nước
+và các dịch vụ đã chọn" shape=box]
+	g [label="INSERT invoices + invoice_items
+UNIQUE(contract_id, billing_period)" fillcolor="#fef1d5" shape=box]
+	h [label="COMMIT · HTTP 201
+Frontend tải lại danh sách" fillcolor="#d7f0e9" shape=box]
+	err [label="ROLLBACK · Trả lỗi
+Không tạo hóa đơn dở dang" fillcolor="#fce9e5" shape=box]
+	a -> b [label=""]
+	b -> c [label=""]
+	c -> d [label=""]
+	d -> e [label="Có"]
+	e -> f [label="Có"]
+	f -> g [label=""]
+	g -> h [label=""]
+	d -> err [label="Không" style=dashed]
+	e -> err [label="Không" style=dashed]
+	g -> err [label="Trùng / lỗi" style=dashed]
+}
